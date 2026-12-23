@@ -202,6 +202,32 @@ function disconnect() {
   $('server').focus();
 }
 
+function saveLiveCache(server, username, items) {
+  try {
+    localStorage.setItem('iptv_live_cache', JSON.stringify({
+      server: server,
+      username: username,
+      items: items
+    }));
+  } catch (e) {}
+}
+
+function loadLiveCache(server, username) {
+  try {
+    var cache = JSON.parse(localStorage.getItem('iptv_live_cache') || 'null');
+
+    if (cache &&
+        cache.server === server &&
+        cache.username === username &&
+        Array.isArray(cache.items) &&
+        cache.items.length) {
+      return cache.items;
+    }
+  } catch (e) {}
+
+  return null;
+}
+
 function connect() {
   setConnected(false);
   var server = cleanServer($('server').value);
@@ -264,6 +290,10 @@ function connect() {
     if (!all.length) {
       throw new Error('Geen zenders, films of series gevonden.');
     }
+
+    saveLiveCache(server, username, all.filter(function(item) {
+      return item.type === 'live';
+    }));
 
     showSections();
     setConnected(true);
@@ -1187,6 +1217,40 @@ $('server').value = startupConfig.server;
 $('username').value = startupConfig.username;
 $('password').value = startupConfig.password;
 setMenu(true);
+
+var cachedLiveChannels = loadLiveCache(
+  startupConfig.server,
+  startupConfig.username
+);
+
+if (cachedLiveChannels) {
+  credentials = {
+    server: startupConfig.server,
+    username: startupConfig.username,
+    password: startupConfig.password
+  };
+  all = cachedLiveChannels;
+  section = 'live';
+  category = '';
+  view = 'items';
+  channels = cachedLiveChannels;
+
+  var cachedLastId = '';
+  try {
+    cachedLastId = localStorage.getItem('iptv_last_channel_id') || '';
+  } catch (e) {}
+
+  selected = cachedLiveChannels.findIndex(function(item) {
+    return String(item.id) === cachedLastId;
+  });
+  if (selected < 0) selected = 0;
+
+  setConnected(true);
+  render();
+  setMenu(false);
+  play(channels[selected]);
+  status('Zenderlijst uit cache geladen.');
+}
 
 // Automatically connect after the page and scripts have initialized.
 setTimeout(connect, 0);
