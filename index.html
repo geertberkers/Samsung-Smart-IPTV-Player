@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geerts IPTV</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#10222b;color:#eef4f2;font:30px sans-serif}
+#player,#video{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#menu{position:absolute;left:0;top:0;width:760px;height:1000px;padding:32px;background:rgba(16,34,43,.96);overflow:hidden}
+#bar{display:flex;flex-direction:column;gap:12px}
+input{width:100%;font-size:25px;padding:14px 16px;background:#eef4f2;color:#10222b;border:2px solid #456;border-radius:6px}
+input:focus{outline:4px solid #f2c14e}
+button{font-size:26px;padding:13px 20px;margin:0;border:0;border-radius:6px;background:#d8e4e1;color:#10222b}
+button:focus{background:#f2c14e;outline:4px solid #fff}
+#connect{background:#7fd6c9;font-weight:bold}
+#disconnect{background:#e6a6a1;font-weight:bold}
+#hideMenu{background:#d8e4e1;font-weight:bold}
+ul{list-style:none;padding:0;margin:12px 0}
+li{display:flex;justify-content:space-between;padding:14px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li span:first-child{overflow:hidden;text-overflow:ellipsis}
+li.cat{background:#1d3a47;margin-bottom:6px;font-weight:bold;border-radius:8px}
+li.cat span:last-child{margin-left:16px;color:#7fd6c9}
+li.channel{margin-left:24px;border-left:4px solid #7fd6c9;font-size:26px}
+li.sel{background:#f2c14e;color:#10222b}
+li.sel span:last-child{color:#10222b}
+#head{display:flex;justify-content:space-between;margin-top:22px;padding:14px 18px;border-bottom:4px solid #f2c14e;font-weight:bold}
+#head.hidden,.hidden{display:none!important}
+#status{position:absolute;right:40px;bottom:180px;display:flex;align-items:center;max-width:1000px;background:#10222b;padding:12px 20px;border-radius:8px}
+#status.error{background:#8c2f28}
+#spinner{display:none;width:32px;height:32px;flex:0 0 32px;margin-right:16px;border:5px solid #456;border-top-color:#f2c14e;border-radius:50%;animation:spin 1s linear infinite}
+#status.loading #spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toggle{position:absolute;right:40px;top:40px}
+#controls{position:absolute;left:800px;right:40px;bottom:40px;display:flex;align-items:center;padding:20px;background:rgba(16,34,43,.94);border-radius:12px}
+#controls button{margin-right:16px;white-space:nowrap}
+#progress{flex:1;height:16px;margin-right:16px}
+#confirm{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);text-align:center}
+#confirm.hidden{display:none}
+#confirm>div{padding:40px 60px;background:#1d3a47;border-radius:12px}
+#confirm button{margin:0 12px}
+</style>
+</head>
+<body>
+
+<object id="player" type="application/avplayer"></object>
+<video id="video" class="hidden" autoplay playsinline></video>
+
+<div id="menu">
+  <div id="bar">
+    <input id="server" type="text" autocomplete="off"
+      placeholder="Server, bijvoorbeeld https://provider.example">
+    <input id="username" type="text" autocomplete="off"
+      placeholder="Gebruikersnaam">
+    <input id="password" type="password" autocomplete="off"
+      placeholder="Wachtwoord">
+    <button id="connect" type="button">Verbinden</button>
+    <button id="disconnect" type="button" class="hidden">Verbinding verbreken</button>
+    <button id="hideMenu" type="button">Menu verbergen</button>
+  </div>
+
+  <div id="head" class="hidden">
+    <span id="title"></span>
+    <span id="pos"></span>
+  </div>
+
+  <ul id="list"></ul>
+</div>
+
+<button id="toggle" type="button">Menu verbergen</button>
+
+<div id="controls" class="hidden">
+  <button id="rew" type="button">« 10 s</button>
+  <button id="pp" type="button">Pauze</button>
+  <button id="fwd" type="button">30 s »</button>
+  <progress id="progress" max="1" value="0"></progress>
+  <span id="time"></span>
+</div>
+
+<div id="confirm" class="hidden">
+  <div>
+    <p>Weet je zeker dat je de app wilt afsluiten?</p>
+    <button id="no" type="button">Nee</button>
+    <button id="yes" type="button">Ja, afsluiten</button>
+  </div>
+</div>
+
+<div id="status" class="hidden">
+  <div id="spinner"></div>
+  <span id="message"></span>
+</div>
+
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script src="iptv-config.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.env
+iptv-config.js
+*.wgt
+/Debug/
+/.tizen-rds/

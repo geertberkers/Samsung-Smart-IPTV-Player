@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget id="http://example.com/iptvtv" version="1.0.0" viewmodes="maximized" xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets">
+    <access origin="*" subdomains="true"/>
+    <author href="https://gb-coding.nl" email="info@gb-coding.nl">Geert Berkers</author>
+    <content src="index.html"/>
+    <description>Made this app to try watching IPTV! Welcome ;)</description>
+    <icon src="icon.png"/>
+    <name>Geerts IPTV</name>
+    <tizen:application id="IptvTv0001.app" package="IptvTv0001" required_version="4.0"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape"/>
+</widget>
