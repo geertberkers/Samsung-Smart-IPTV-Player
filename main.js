@@ -15,7 +15,7 @@ var view = 'sections';
 var seriesParent = null;
 var credentials = null;
 var playing = null;
-var liveHistory = [];
+var previousLiveId = null;
 var hideTimer = null;
 var requestNumber = 0;
 
@@ -667,16 +667,17 @@ function seek(seconds) {
 }
 
 function play(item) {
-  playing = item;
-
   if (item.type === 'live') {
-    var lastId = liveHistory[liveHistory.length - 1];
-
-    if (String(lastId) !== String(item.id)) {
-      liveHistory.push(String(item.id));
-
-      if (liveHistory.length > 20) {
-        liveHistory.shift();
+    if (playing && playing.type === 'live' &&
+        String(playing.id) !== String(item.id)) {
+      previousLiveId = String(playing.id);
+    } else if (!playing && previousLiveId === null) {
+      var savedId = '';
+      try {
+        savedId = localStorage.getItem('iptv_last_channel_id') || '';
+      } catch (e) {}
+      if (savedId && String(savedId) !== String(item.id)) {
+        previousLiveId = savedId;
       }
     }
 
@@ -684,6 +685,8 @@ function play(item) {
       localStorage.setItem('iptv_last_channel_id', String(item.id));
     } catch (e) {}
   }
+
+  playing = item;
 
   $('controls').className = 'hidden';
   status('Verbinden met ' + item.name + '...', 'loading');
@@ -778,26 +781,19 @@ function previousChannel() {
     return;
   }
 
-  var target = null;
+  var target = previousLiveId
+    ? liveChannels.find(function(item) {
+        return String(item.id) === String(previousLiveId);
+      })
+    : null;
 
-  if (liveHistory.length > 1 &&
-      String(liveHistory[liveHistory.length - 1]) === String(playing.id)) {
-    liveHistory.pop();
-    var previousId = liveHistory[liveHistory.length - 1];
-    target = liveChannels.find(function(item) {
-      return String(item.id) === String(previousId);
-    });
-  }
-
-  if (!target) {
+  if (!target && playing) {
     var currentIndex = liveChannels.findIndex(function(item) {
-      return playing && item.id === playing.id;
+      return String(item.id) === String(playing.id);
     });
-
     var index = currentIndex < 0
       ? 0
       : (currentIndex - 1 + liveChannels.length) % liveChannels.length;
-
     target = liveChannels[index];
   }
 
@@ -805,7 +801,34 @@ function previousChannel() {
   category = '';
   view = 'items';
   channels = liveChannels;
-  selected = index;
+  selected = liveChannels.findIndex(function(item) {
+    return String(item.id) === String(target.id);
+  });
+  render();
+  setMenu(false);
+  play(channels[selected]);
+}
+
+function zapChannel(step) {
+  var liveChannels = all.filter(function(item) {
+    return item.type === 'live';
+  });
+
+  if (!liveChannels.length) return;
+
+  var currentIndex = liveChannels.findIndex(function(item) {
+    return playing && String(item.id) === String(playing.id);
+  });
+
+  if (currentIndex < 0) currentIndex = 0;
+  var nextIndex = (currentIndex + step + liveChannels.length) %
+    liveChannels.length;
+
+  section = 'live';
+  category = '';
+  view = 'items';
+  channels = liveChannels;
+  selected = nextIndex;
   render();
   setMenu(false);
   play(channels[selected]);
@@ -877,6 +900,12 @@ document.addEventListener('keydown', function(e) {
 
   if (code === 403) {
     toggleMenu();
+    return;
+  }
+
+  if (code === 427 || code === 428) {
+    e.preventDefault();
+    zapChannel(code === 427 ? 1 : -1);
     return;
   }
 
@@ -1091,10 +1120,6 @@ document.addEventListener('keydown', function(e) {
 
     case 427:
     case 428:
-      if (view === 'items' && channels.length) {
-        move(code === 427 ? 1 : -1);
-        play(channels[selected]);
-      }
       break;
 
     case 13:
