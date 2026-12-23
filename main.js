@@ -862,7 +862,7 @@ document.addEventListener('keydown', function(e) {
     } else if (code === 39) {
       $('hideMenu').focus();
     } else if (code === 38) {
-      $('hideMenu').focus();
+      $('password').focus();
     } else if (code === 40) {
       $('hideMenu').focus();
     } else if (code === 10009 && !all.length) {
@@ -904,8 +904,10 @@ document.addEventListener('keydown', function(e) {
       if (credentials) $('disconnect').focus();
       else $('connect').focus();
     } else if (code === 40) {
-      if (credentials) $('disconnect').focus();
-      else $('connect').focus();
+      if (channels.length) {
+        selected = 0;
+        render();
+      }
     }
     return;
   }
