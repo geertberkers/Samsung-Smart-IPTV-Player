@@ -553,6 +553,21 @@ function isVod() {
   return playing !== null && playing.type !== 'live';
 }
 
+function showChannelInfo() {
+  if (!playing) {
+    status('Geen zender geselecteerd.');
+    return;
+  }
+
+  var category = playing.group ? ' · ' + playing.group : '';
+  status(playing.name + category);
+
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(function() {
+    status('');
+  }, 5000);
+}
+
 function setMenu(visible) {
   if (!visible && document.activeElement) {
     document.activeElement.blur();
@@ -1097,8 +1112,8 @@ document.addEventListener('keydown', function(e) {
 
   if (!menuOpen) {
     if (code === 10009 || (code === 13 && !isVod())) {
-      setMenu(true);
-      (credentials ? $('disconnect') : $('hideMenu')).focus();
+      if (code === 13) showChannelInfo();
+      else setMenu(true);
     } else if (code === 13) {
       setPlayback('toggle');
     } else if (code === 37) {
