@@ -829,7 +829,7 @@ document.addEventListener('keydown', function(e) {
       if (inputIndex > 0) {
         $(inputs[inputIndex - 1]).focus();
       } else {
-        $('toggle').focus();
+        $('hideMenu').focus();
       }
     } else if (code === 10009) {
       active.blur();
@@ -847,9 +847,11 @@ document.addEventListener('keydown', function(e) {
     } else if (code === 39) {
       $('hideMenu').focus();
     } else if (code === 38) {
-      $('toggle').focus();
+      $('hideMenu').focus();
     } else if (code === 40) {
       active.blur();
+      selected = 0;
+      render();
     } else if (code === 10009 && !all.length) {
       askExit();
     }
@@ -861,12 +863,19 @@ document.addEventListener('keydown', function(e) {
     if (code === 13) {
       e.preventDefault();
       disconnect();
-    } else if (code === 37 || code === 39) {
+    } else if (code === 37) {
+      $('hideMenu').focus();
+    } else if (code === 39) {
       $('hideMenu').focus();
     } else if (code === 10009) {
       active.blur();
     } else if (code === 38) {
-      $('toggle').focus();
+      active.blur();
+      e.preventDefault();
+    } else if (code === 40) {
+      active.blur();
+      selected = 0;
+      render();
     }
     return;
   }
@@ -876,14 +885,18 @@ document.addEventListener('keydown', function(e) {
       e.preventDefault();
       setMenu(false);
     } else if (code === 37) {
-      (credentials ? $('disconnect') : $('connect')).focus();
+      if (credentials) $('disconnect').focus();
+      else $('connect').focus();
     } else if (code === 39) {
-      e.preventDefault();
-      active.blur();
+      if (credentials) $('disconnect').focus();
+      else $('connect').focus();
     } else if (code === 38) {
-      $('toggle').focus();
+      active.blur();
+      e.preventDefault();
     } else if (code === 40) {
       active.blur();
+      selected = 0;
+      render();
     }
     return;
   }
@@ -940,7 +953,6 @@ document.addEventListener('keydown', function(e) {
 
     case 37:
       if (view !== 'sections') back();
-      else $('hideMenu').focus();
       break;
 
     case 39:
