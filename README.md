@@ -112,6 +112,115 @@ When building the project manually, ensure `iptv-config.js` is included next to
 The debug package is written to `Debug/iptv-tv.wgt`. The `Debug/`, `.wgt`,
 `.tizen-rds/`, `.env`, and `iptv-config.js` outputs are not tracked by Git.
 
+## Deploy to a Samsung TV
+
+The following steps use Tizen Studio. Exact menu names can vary slightly
+between Tizen Studio versions.
+
+### 1. Install and configure Tizen Studio
+
+1. Install Tizen Studio with the TV or Samsung extension.
+2. Open Tizen Package Manager.
+3. Install:
+   - TV Extensions
+   - Samsung Certificate Extension
+   - The required TV SDK/API packages
+4. Restart Tizen Studio after package installation.
+
+### 2. Create a Samsung certificate
+
+1. Open **Tools > Certificate Manager**.
+2. Select **Samsung** as the certificate profile type.
+3. Sign in with a Samsung account.
+4. Select **TV** as the device type.
+5. Create or select an author certificate.
+6. Create a distributor certificate for the TV.
+7. Finish the certificate profile and give it a recognizable name.
+
+Do not share or commit the generated certificates or private keys.
+
+### 3. Add the signing profile
+
+1. Open **Project > Properties** for `iptv-tv`.
+2. Open **Tizen Application > Signing**.
+3. Select the certificate profile created in Certificate Manager.
+4. Confirm that the author and distributor certificates are present.
+5. Apply and close the project properties.
+
+For command-line builds, use a valid signing profile through Tizen Studio or
+the Tizen CLI. A package must be signed before it can be installed on a TV.
+
+### 4. Enable Developer Mode on the TV
+
+1. Open **Apps** on the Samsung TV.
+2. Enter `12345` using the remote control.
+3. Enable **Developer Mode**.
+4. Enter the IP address of the computer running Tizen Studio.
+5. Restart the TV when prompted.
+6. Confirm that developer mode is enabled after startup.
+
+Both the TV and computer must be able to reach each other on the local network.
+
+### 5. Connect Tizen Studio to the TV
+
+1. Open the **Device Manager** from Tizen Studio.
+2. Select **Remote Device Manager** if the TV is not already listed.
+3. Add a new device using:
+   - The TV's local IP address
+   - The Tizen port normally used for device connections
+4. Start or connect to the TV.
+5. Confirm that the TV appears with an online or connected state.
+
+If the TV is not discovered:
+
+- Confirm that Developer Mode is enabled.
+- Confirm that the entered computer IP is correct.
+- Temporarily disable VPN software.
+- Confirm that both devices are on the same network.
+- Restart the TV and Tizen Studio Device Manager.
+
+### 6. Build and install
+
+1. Generate the local configuration:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+.\build.ps1
+```
+
+2. In Tizen Studio, right-click the project.
+3. Select **Build Project** or **Build Signed Package**.
+4. Verify that `index.html`, `main.js`, and `iptv-config.js` are present in the
+   generated package.
+5. Select the connected TV as the target device.
+6. Use **Run As > Tizen Web Application** to build, sign, install, and start
+   the app.
+
+The package output is normally created under `Debug/`.
+
+### 7. Updating an installed app
+
+After changing source or credentials:
+
+```powershell
+.\build.ps1
+```
+
+Then rebuild and reinstall the application. The Tizen TV app package includes
+the generated `iptv-config.js`, so every credential update requires a new build
+and deployment.
+
+### 8. Reset or remove the app
+
+To remove the app:
+
+1. Open the TV's app management or settings.
+2. Find `Geerts IPTV`.
+3. Remove or uninstall it.
+
+To clear cached TV data manually, remove and reinstall the application.
+
 ## User interface
 
 After a successful connection:
