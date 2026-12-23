@@ -767,9 +767,14 @@ function previousChannel() {
     return;
   }
 
-  var index = -1;
+  var index = selected;
 
-  if (playing && playing.type === 'live') {
+  if (section === 'live' && view === 'items' &&
+      channels[selected] && channels[selected].type === 'live') {
+    index = liveChannels.findIndex(function(item) {
+      return item.id === channels[selected].id;
+    });
+  } else if (playing && playing.type === 'live') {
     index = liveChannels.findIndex(function(item) {
       return item.id === playing.id;
     });

@@ -11,6 +11,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#10222b
 #player,#video{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #menu{position:absolute;left:0;top:0;width:760px;height:1000px;padding:32px;background:rgba(16,34,43,.96);overflow:hidden}
 #bar{display:flex;flex-direction:column;gap:20px}
+#bar button{margin-top:4px;margin-bottom:4px}
 input{width:100%;font-size:25px;padding:14px 16px;background:#eef4f2;color:#10222b;border:2px solid #456;border-radius:6px}
 input:focus{outline:4px solid #f2c14e}
 button{font-size:26px;padding:13px 20px;margin:0;border:0;border-radius:6px;background:#d8e4e1;color:#10222b}
@@ -59,6 +60,7 @@ li.sel span:last-child{color:#10222b}
     <button id="connect" type="button">Verbinden</button>
     <button id="disconnect" type="button" class="hidden">Verbinding verbreken</button>
     <button id="hideMenu" type="button">Menu verbergen</button>
+    <button id="prevChannel" type="button">Vorige zender</button>
   </div>
 
   <div id="head" class="hidden">
