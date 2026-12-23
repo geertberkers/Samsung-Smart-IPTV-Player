@@ -530,6 +530,7 @@ function setMenu(visible) {
   }
 
   $('menu').className = visible ? '' : 'hidden';
+  $('toggle').className = visible ? 'hidden' : '';
   $('toggle').textContent = visible ? 'Menu verbergen' : 'Menu tonen';
 }
 
@@ -988,6 +989,7 @@ var startupConfig = preloadedConfig();
 $('server').value = startupConfig.server;
 $('username').value = startupConfig.username;
 $('password').value = startupConfig.password;
+setMenu(true);
 
 // Automatically connect after the page and scripts have initialized.
 setTimeout(connect, 0);
