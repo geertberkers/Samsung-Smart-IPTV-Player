@@ -530,12 +530,17 @@ function setMenu(visible) {
   }
 
   $('menu').className = visible ? '' : 'hidden';
-  $('toggle').className = visible ? 'hidden' : '';
+  $('toggle').className = 'hidden';
   $('toggle').textContent = visible ? 'Menu verbergen' : 'Menu tonen';
 }
 
 function toggleMenu() {
-  setMenu($('menu').className === 'hidden');
+  var opening = $('menu').className === 'hidden';
+  setMenu(opening);
+
+  if (opening) {
+    (credentials ? $('disconnect') : $('hideMenu')).focus();
+  }
 }
 
 function isPaused() {
@@ -787,11 +792,21 @@ document.addEventListener('keydown', function(e) {
   }
 
   if (code === 10252 || code === 415) {
+    if ($('menu').className === 'hidden') {
+      setMenu(true);
+      (credentials ? $('disconnect') : $('hideMenu')).focus();
+      return;
+    }
     setPlayback('toggle');
     return;
   }
 
   if (code === 19) {
+    if ($('menu').className === 'hidden') {
+      setMenu(true);
+      (credentials ? $('disconnect') : $('hideMenu')).focus();
+      return;
+    }
     setPlayback('pause');
     return;
   }
@@ -849,9 +864,7 @@ document.addEventListener('keydown', function(e) {
     } else if (code === 38) {
       $('hideMenu').focus();
     } else if (code === 40) {
-      active.blur();
-      selected = 0;
-      render();
+      $('hideMenu').focus();
     } else if (code === 10009 && !all.length) {
       askExit();
     }
@@ -870,12 +883,9 @@ document.addEventListener('keydown', function(e) {
     } else if (code === 10009) {
       active.blur();
     } else if (code === 38) {
-      active.blur();
-      e.preventDefault();
+      $('hideMenu').focus();
     } else if (code === 40) {
-      active.blur();
-      selected = 0;
-      render();
+      $('hideMenu').focus();
     }
     return;
   }
@@ -891,12 +901,11 @@ document.addEventListener('keydown', function(e) {
       if (credentials) $('disconnect').focus();
       else $('connect').focus();
     } else if (code === 38) {
-      active.blur();
-      e.preventDefault();
+      if (credentials) $('disconnect').focus();
+      else $('connect').focus();
     } else if (code === 40) {
-      active.blur();
-      selected = 0;
-      render();
+      if (credentials) $('disconnect').focus();
+      else $('connect').focus();
     }
     return;
   }
@@ -928,6 +937,7 @@ document.addEventListener('keydown', function(e) {
   if (!menuOpen) {
     if (code === 10009 || (code === 13 && !isVod())) {
       setMenu(true);
+      (credentials ? $('disconnect') : $('hideMenu')).focus();
     } else if (code === 13) {
       setPlayback('toggle');
     } else if (code === 37) {
