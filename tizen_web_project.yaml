@@ -29,6 +29,7 @@ trust_anchor: []
 files:
   - icon.png
   - index.html
+  - iptv-config.js
   - main.js
 
 # list of files to exclude based on the matched patterns
