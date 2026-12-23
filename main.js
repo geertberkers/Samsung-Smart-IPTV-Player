@@ -834,7 +834,17 @@ function zapChannel(step) {
   play(channels[selected]);
 }
 
+function saveLastLiveChannel() {
+  if (!playing || playing.type !== 'live') return;
+
+  try {
+    localStorage.setItem('iptv_last_channel_id', String(playing.id));
+  } catch (e) {}
+}
+
 function quit() {
+  saveLastLiveChannel();
+
   if (window.tizen) {
     tizen.application.getCurrentApplication().exit();
   } else {
@@ -851,6 +861,12 @@ $('prevChannel').addEventListener('click', previousChannel);
 $('no').addEventListener('click', closeConfirm);
 $('yes').addEventListener('click', quit);
 $('toggle').addEventListener('click', toggleMenu);
+
+window.addEventListener('beforeunload', saveLastLiveChannel);
+
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) saveLastLiveChannel();
+});
 
 $('rew').addEventListener('click', function() {
   seek(-10);
