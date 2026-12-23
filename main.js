@@ -945,7 +945,7 @@ document.addEventListener('keydown', function(e) {
 
     case 39:
       e.preventDefault();
-      $('hideMenu').focus();
+      if (channels.length) choose();
       break;
 
     case 427:
