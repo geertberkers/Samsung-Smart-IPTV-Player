@@ -15,6 +15,7 @@ var view = 'sections';
 var seriesParent = null;
 var credentials = null;
 var playing = null;
+var liveHistory = [];
 var hideTimer = null;
 var requestNumber = 0;
 
@@ -669,6 +670,16 @@ function play(item) {
   playing = item;
 
   if (item.type === 'live') {
+    var lastId = liveHistory[liveHistory.length - 1];
+
+    if (String(lastId) !== String(item.id)) {
+      liveHistory.push(String(item.id));
+
+      if (liveHistory.length > 20) {
+        liveHistory.shift();
+      }
+    }
+
     try {
       localStorage.setItem('iptv_last_channel_id', String(item.id));
     } catch (e) {}
@@ -767,21 +778,28 @@ function previousChannel() {
     return;
   }
 
-  var index = selected;
+  var target = null;
 
-  if (section === 'live' && view === 'items' &&
-      channels[selected] && channels[selected].type === 'live') {
-    index = liveChannels.findIndex(function(item) {
-      return item.id === channels[selected].id;
-    });
-  } else if (playing && playing.type === 'live') {
-    index = liveChannels.findIndex(function(item) {
-      return item.id === playing.id;
+  if (liveHistory.length > 1 &&
+      String(liveHistory[liveHistory.length - 1]) === String(playing.id)) {
+    liveHistory.pop();
+    var previousId = liveHistory[liveHistory.length - 1];
+    target = liveChannels.find(function(item) {
+      return String(item.id) === String(previousId);
     });
   }
 
-  index = (index < 0 ? 0 : index - 1 + liveChannels.length) %
-    liveChannels.length;
+  if (!target) {
+    var currentIndex = liveChannels.findIndex(function(item) {
+      return playing && item.id === playing.id;
+    });
+
+    var index = currentIndex < 0
+      ? 0
+      : (currentIndex - 1 + liveChannels.length) % liveChannels.length;
+
+    target = liveChannels[index];
+  }
 
   section = 'live';
   category = '';
@@ -954,7 +972,9 @@ document.addEventListener('keydown', function(e) {
     } else if (code === 10009) {
       active.blur();
     } else if (code === 38) {
-      $('hideMenu').focus();
+      active.blur();
+      selected = 0;
+      render();
     } else if (code === 40) {
       $('hideMenu').focus();
     }
