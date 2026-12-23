@@ -166,6 +166,7 @@ function setConnected(connected) {
     $(id).className = connected ? 'hidden' : '';
   });
   $('disconnect').className = connected ? '' : 'hidden';
+  $('prevChannel').className = connected ? '' : 'hidden';
 }
 
 function disconnect() {
@@ -272,6 +273,33 @@ function connect() {
       localStorage.setItem('iptv_server', server);
       localStorage.setItem('iptv_username', username);
     } catch (e) {}
+
+    var liveChannels = all.filter(function(item) {
+      return item.type === 'live';
+    });
+
+    if (liveChannels.length) {
+      var lastChannelId = '';
+
+      try {
+        lastChannelId = localStorage.getItem('iptv_last_channel_id') || '';
+      } catch (e) {}
+
+      var lastIndex = liveChannels.findIndex(function(item) {
+        return String(item.id) === lastChannelId;
+      });
+
+      if (lastIndex < 0) lastIndex = 0;
+
+      section = 'live';
+      category = '';
+      view = 'items';
+      channels = liveChannels;
+      selected = lastIndex;
+      render();
+      setMenu(false);
+      play(channels[selected]);
+    }
 
     $('password').blur();
 
@@ -640,6 +668,12 @@ function seek(seconds) {
 function play(item) {
   playing = item;
 
+  if (item.type === 'live') {
+    try {
+      localStorage.setItem('iptv_last_channel_id', String(item.id));
+    } catch (e) {}
+  }
+
   $('controls').className = 'hidden';
   status('Verbinden met ' + item.name + '...', 'loading');
 
@@ -723,6 +757,37 @@ function closeConfirm() {
   }
 }
 
+function previousChannel() {
+  var liveChannels = all.filter(function(item) {
+    return item.type === 'live';
+  });
+
+  if (!liveChannels.length) {
+    status('Geen live zenders beschikbaar.');
+    return;
+  }
+
+  var index = -1;
+
+  if (playing && playing.type === 'live') {
+    index = liveChannels.findIndex(function(item) {
+      return item.id === playing.id;
+    });
+  }
+
+  index = (index < 0 ? 0 : index - 1 + liveChannels.length) %
+    liveChannels.length;
+
+  section = 'live';
+  category = '';
+  view = 'items';
+  channels = liveChannels;
+  selected = index;
+  render();
+  setMenu(false);
+  play(channels[selected]);
+}
+
 function quit() {
   if (window.tizen) {
     tizen.application.getCurrentApplication().exit();
@@ -736,6 +801,7 @@ $('disconnect').addEventListener('click', disconnect);
 $('hideMenu').addEventListener('click', function() {
   setMenu(false);
 });
+$('prevChannel').addEventListener('click', previousChannel);
 $('no').addEventListener('click', closeConfirm);
 $('yes').addEventListener('click', quit);
 $('toggle').addEventListener('click', toggleMenu);
@@ -890,6 +956,24 @@ document.addEventListener('keydown', function(e) {
     return;
   }
 
+  if (active.id === 'prevChannel') {
+    if (code === 13) {
+      e.preventDefault();
+      previousChannel();
+    } else if (code === 38) {
+      $('hideMenu').focus();
+    } else if (code === 40) {
+      active.blur();
+      if (channels.length) {
+        selected = 0;
+        render();
+      }
+    } else if (code === 37 || code === 39) {
+      $('hideMenu').focus();
+    }
+    return;
+  }
+
   if (active.id === 'hideMenu') {
     if (code === 13) {
       e.preventDefault();
@@ -904,7 +988,12 @@ document.addEventListener('keydown', function(e) {
       if (credentials) $('disconnect').focus();
       else $('connect').focus();
     } else if (code === 40) {
-      if (channels.length) {
+      if (credentials) {
+        $('prevChannel').focus();
+      } else       if (credentials) {
+        $('prevChannel').focus();
+      } else if (channels.length) {
+        active.blur();
         selected = 0;
         render();
       }
@@ -955,7 +1044,10 @@ document.addEventListener('keydown', function(e) {
 
   switch (code) {
     case 38:
-      if (selected === 0) $('hideMenu').focus();
+      if (selected === 0) {
+        if (credentials) $('prevChannel').focus();
+        else $('hideMenu').focus();
+      }
       else move(-1);
       break;
 
